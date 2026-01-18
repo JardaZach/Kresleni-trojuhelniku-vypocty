@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <title>Geometrie – trojúhelník</title>
+  <style>
+    body { font-family: Arial; max-width: 700px; margin: 40px auto; }
+    canvas { border: 1px solid #444; cursor: crosshair; }
+    .info { margin-top: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+<h1>Interaktivní trojúhelník</h1>
+<p>Klikni do plátna třikrát a vytvoříš trojúhelník. Program spočítá obvod, obsah a typ.</p>
+
+<canvas id="canvas" width="500" height="400"></canvas>
+
+<div class="info" id="output">Zatím nic nevykresleno.</div>
+
+<script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const output = document.getElementById("output");
+
+  let points = [];
+
+  canvas.addEventListener("click", e => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    points.push({ x, y });
+
+    if (points.length === 3) {
+      drawTriangle();
+      calculateTriangle();
+      points = [];
+    } else {
+      drawPoint(x, y);
+    }
+  });
+
+  function drawPoint(x, y) {
+    ctx.fillStyle = "red";
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawTriangle() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    ctx.lineTo(points[1].x, points[1].y);
+    ctx.lineTo(points[2].x, points[2].y);
+    ctx.closePath();
+    ctx.strokeStyle = "blue";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function distance(p1, p2) {
+    return Math.sqrt((p1.x - p2.x)**2 + (p1.y - p2.y)**2);
+  }
+
+  function calculateTriangle() {
+    const a = distance(points[1], points[2]);
+    const b = distance(points[0], points[2]);
+    const c = distance(points[0], points[1]);
+
+    const obvod = a + b + c;
+
+    const s = obvod / 2;
+    const obsah = Math.sqrt(s * (s - a) * (s - b) * (s - c));
+
+    let typ = "";
+    if (Math.abs(a - b) < 0.001 && Math.abs(b - c) < 0.001) typ = "rovnostranný";
+    else if (a === b || b === c || a === c) typ = "rovnoramenný";
+    else typ = "různostranný";
+
+    output.innerHTML = `
+      <strong>Výsledky:</strong><br>
+      Strany: a = ${a.toFixed(1)}, b = ${b.toFixed(1)}, c = ${c.toFixed(1)}<br>
+      Obvod: ${obvod.toFixed(1)} px<br>
+      Obsah: ${obsah.toFixed(1)} px²<br>
+      Typ: ${typ} trojúhelník
+    `;
+  }
+</script>
+
+</body>
+</html>
